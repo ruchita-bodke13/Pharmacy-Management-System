@@ -1,6 +1,6 @@
 import { User, Medicine, Batch, Supplier, PurchaseOrder, SaleTransaction, PrescriptionScanResult } from '../types';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 function getAuthHeaders(): HeadersInit {
   const userJson = localStorage.getItem('pharmapulse_current_user');
