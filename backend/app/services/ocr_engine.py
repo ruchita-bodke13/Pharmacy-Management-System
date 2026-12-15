@@ -493,7 +493,12 @@ def parse_prescription_text(raw_text: str, all_medicines: list[dict]) -> dict:
 def reconcile_medicines_with_inventory(extracted_items: list[dict], all_medicines: list[dict]) -> list[dict]:
     reconciled = []
     for item in extracted_items:
-        det_name = item.get("detectedName", "").strip()
+        if not isinstance(item, dict):
+            continue
+        # Gemini can return JSON null for fields it cannot read.
+        det_name = str(item.get("detectedName") or item.get("extractedText") or "").strip()
+        if not det_name:
+            continue
         det_lower = det_name.lower()
         det_tokens = [t for t in re.findall(r'[a-z0-9]+', det_lower) if len(t) >= 3 and not t.isdigit()]
 
@@ -501,8 +506,12 @@ def reconcile_medicines_with_inventory(extracted_items: list[dict], all_medicine
         best_score = 0.0
 
         for med in all_medicines:
-            m_name = med["name"].lower()
-            g_name = med.get("genericName", "").lower()
+            if not isinstance(med, dict):
+                continue
+            m_name = str(med.get("name") or "").strip().lower()
+            if not m_name:
+                continue
+            g_name = str(med.get("genericName") or "").strip().lower()
 
             # Exact or strong containment on brand name or standalone generic name
             g_parts = [p.strip() for p in re.split(r'[\+,/]', g_name) if p.strip()]
@@ -518,8 +527,8 @@ def reconcile_medicines_with_inventory(extracted_items: list[dict], all_medicine
                 score = max(sim_m, sim_g)
 
             # Strength bonus so e.g. "Paracetamol 500mg" prefers "Paracetamol 500mg Tablet" over "Dolo 650"
-            item_dosage = item.get("dosage", "").lower().replace(" ", "")
-            med_strength = med.get("strength", "").lower().replace(" ", "")
+            item_dosage = str(item.get("dosage") or "").lower().replace(" ", "")
+            med_strength = str(med.get("strength") or "").lower().replace(" ", "")
             if score >= 0.80 and item_dosage and item_dosage != "asprescribed":
                 if item_dosage == med_strength or item_dosage in m_name.replace(" ", ""):
                     score += 0.05
@@ -533,7 +542,7 @@ def reconcile_medicines_with_inventory(extracted_items: list[dict], all_medicine
         alternatives = []
 
         if matched:
-            available_stock = matched.get("totalStock", 0)
+            available_stock = int(matched.get("totalStock") or 0)
             is_available = available_stock > 0
 
         if not is_available:
@@ -562,13 +571,18 @@ def reconcile_medicines_with_inventory(extracted_items: list[dict], all_medicine
                 if len(alternatives) >= 2:
                     break
 
+        try:
+            confidence = int(item.get("matchConfidence") or 85)
+        except (TypeError, ValueError):
+            confidence = 85
+
         reconciled.append({
-            "extractedText": item.get("extractedText", ""),
+            "extractedText": str(item.get("extractedText") or det_name),
             "detectedName": det_name,
-            "dosage": item.get("dosage", ""),
-            "frequency": item.get("frequency", ""),
-            "duration": item.get("duration", ""),
-            "matchConfidence": item.get("matchConfidence", 85),
+            "dosage": str(item.get("dosage") or "As prescribed"),
+            "frequency": str(item.get("frequency") or "As directed"),
+            "duration": str(item.get("duration") or "As prescribed"),
+            "matchConfidence": confidence,
             "matchedMedicine": matched,
             "isAvailable": is_available,
             "availableStock": available_stock,
