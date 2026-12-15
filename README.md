@@ -1,10 +1,10 @@
-# 💊 PharmaPulse India - Full Stack Pharmacy Management & POS System
+# PharmaPulse India - Full Stack Pharmacy Management & POS System
 
 A production-ready Pharmacy Management, POS, and Gemini Vision AI Prescription Scanning system designed for Indian pharmacies. Built with a **Python (Flask + SQLite)** backend and a **React + TypeScript + Tailwind CSS (Vite)** frontend.
 
 ---
 
-## 🏗️ Project Architecture & Folder Structure
+## Project Architecture & Folder Structure
 
 ```
 pharmacy-management-system/
@@ -66,7 +66,7 @@ pharmacy-management-system/
 
 ---
 
-## ⚡ Quick Start in VS Code
+## Quick Start in VS Code
 
 ### Method 1: Using One-Click Scripts (Easiest)
 1. In Windows Explorer, open:
@@ -104,7 +104,7 @@ pharmacy-management-system/
 
 ---
 
-## 🔑 User Accounts & Access Control (RBAC)
+## User Accounts & Access Control (RBAC)
 
 The system opens with the **Initial Login Screen**. You can click the **1-Click Quick Access Cards** to test both accounts:
 
@@ -140,7 +140,7 @@ The system opens with the **Initial Login Screen**. You can click the **1-Click 
 
 ---
 
-## 🌐 Python Backend REST API Endpoints
+## Python Backend REST API Endpoints
 
 | Endpoint | Method | Role | Description |
 | :--- | :--- | :--- | :--- |
