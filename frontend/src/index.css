@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ─────────────────────────────────────────── */
+:root {
+  --brand-teal: #10847E;
+  --brand-teal-dark: #0e746e;
+  --brand-teal-mid: #15ACA5;
+  --brand-teal-light: #E8F7F3;
+  --grey-bg: #F5F8FC;
+  --grey-divider: #EDF2F9;
+  --grey-border: #E6EBF4;
+  --text-primary: #30363C;
+  --text-secondary: #4F585E;
+  --text-muted: #8897A2;
+  --error: #F47779;
+  --warning: #FF9341;
+  --success: #62BF9F;
+  --sidebar-width: 240px;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--grey-bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* ─── Custom Scrollbar ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--grey-bg); }
+::-webkit-scrollbar-thumb { background: var(--grey-border); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #B4C0D3; }
+
+/* ─── Page Transition ────────────────────────────────────────── */
+.page-enter {
+  animation: pageEnter 0.18s ease-out;
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Sidebar Active Indicator ───────────────────────────────── */
+.sidebar-active-item {
+  position: relative;
+}
+.sidebar-active-item::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--brand-teal);
+  border-radius: 0 2px 2px 0;
+}
+
+@layer components {
+  /* ─── Table Utilities ────────────────────────────────────────── */
+  .pe-table { @apply w-full text-sm; }
+  .pe-table thead th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+    background: var(--grey-bg);
+    border-bottom: 1px solid var(--grey-border);
+  }
+  .pe-table tbody tr {
+    border-bottom: 1px solid var(--grey-divider);
+    transition: background 0.1s;
+  }
+  .pe-table tbody tr:hover {
+    background: var(--grey-bg);
+  }
+  .pe-table tbody td {
+    @apply px-4 py-3;
+    color: var(--text-primary);
+  }
+  .pe-table tbody tr:last-child { border-bottom: none; }
+
+  /* ─── Status Badges ──────────────────────────────────────────── */
+  .badge-success { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: #1a7f4b; background: #DCFCE7; }
+  .badge-warning { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: #92400e; background: #FEF3C7; }
+  .badge-error   { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: #991b1b; background: #FEE2E2; }
+  .badge-info    { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: #1e40af; background: #DBEAFE; }
+  .badge-muted   { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: var(--text-secondary); background: var(--grey-divider); }
+  .badge-teal    { @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded; color: var(--brand-teal); background: var(--brand-teal-light); }
+
+  /* ─── Form Utilities ─────────────────────────────────────────── */
+  .pe-label {
+    @apply block text-xs font-semibold mb-1;
+    color: var(--text-secondary);
+  }
+  .pe-input {
+    @apply w-full px-3 py-2 text-sm bg-white rounded border transition-all;
+    border-color: var(--grey-border);
+    color: var(--text-primary);
+  }
+  .pe-input:focus {
+    outline: none;
+    border-color: var(--brand-teal);
+    box-shadow: 0 0 0 3px rgba(16,132,126,0.12);
+  }
+  .pe-select {
+    @apply w-full px-3 py-2 text-sm bg-white rounded border transition-all appearance-none;
+    border-color: var(--grey-border);
+    color: var(--text-primary);
+  }
+  .pe-select:focus {
+    outline: none;
+    border-color: var(--brand-teal);
+    box-shadow: 0 0 0 3px rgba(16,132,126,0.12);
+  }
+
+  /* ─── Button Utilities ───────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded transition-colors cursor-pointer;
+    background: var(--brand-teal);
+  }
+  .btn-primary:hover { background: var(--brand-teal-dark); }
+  .btn-primary:disabled { @apply opacity-50 cursor-not-allowed; }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded border bg-white transition-colors cursor-pointer;
+    color: var(--brand-teal);
+    border-color: var(--brand-teal);
+  }
+  .btn-secondary:hover { background: var(--brand-teal-light); }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded transition-colors cursor-pointer;
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover { background: var(--grey-bg); color: var(--text-primary); }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded transition-colors cursor-pointer;
+    background: var(--error);
+  }
+  .btn-danger:hover { background: #e05f61; }
+
+  /* ─── Card Utility ───────────────────────────────────────────── */
+  .pe-card {
+    @apply bg-white rounded-lg;
+    border: 1px solid var(--grey-border);
+    box-shadow: 0 1px 3px rgba(33,33,33,0.06);
+  }
+}
+
+/* ─── Section Divider ────────────────────────────────────────── */
+.section-gap { @apply h-2; background: var(--grey-divider); }
+
+/* ─── Print: Thermal Receipt ─────────────────────────────────── */
+@media print {
+  body * { visibility: hidden; }
+  #printable-receipt,
+  #printable-receipt * { visibility: visible; }
+  #printable-receipt {
+    position: absolute;
+    left: 0; top: 0;
+    width: 80mm;
+    margin: 0; padding: 10px;
+    background: white; color: black;
+  }
+}
