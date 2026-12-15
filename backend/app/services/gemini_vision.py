@@ -204,22 +204,39 @@ def call_gemini_vision_api(image_base64, api_key, mime_type="image/jpeg"):
             }
         ],
         "generationConfig": {
-            "response_mime_type": "application/json"
+            "responseMimeType": "application/json"
         }
     }
 
     last_err = "Gemini request failed"
-    for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        resp = requests.post(url, json=payload, timeout=25)
+    # Gemini 2.5 Flash now routes to 3.5 Flash-Lite, while Gemini 2.0 Flash
+    # has been shut down. Use current model IDs directly for predictable OCR.
+    for model in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key},
+            json=payload,
+            timeout=45,
+        )
         if resp.status_code == 200:
-            data = resp.json()
+            try:
+                data = resp.json()
+            except ValueError as exc:
+                raise RuntimeError("Gemini returned an invalid JSON response.") from exc
             candidates = data.get("candidates", [])
             if candidates:
                 text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
                 text = re.sub(r"```json\s*", "", text)
                 text = re.sub(r"```\s*", "", text).strip()
-                return json.loads(text)
+                if not text:
+                    last_err = "Gemini returned an empty response."
+                    continue
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError as exc:
+                    raise RuntimeError("Gemini returned text that was not valid JSON.") from exc
+            last_err = "Gemini returned no candidates for this image."
         else:
             try:
                 err_json = resp.json()

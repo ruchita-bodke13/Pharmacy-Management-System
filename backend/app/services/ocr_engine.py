@@ -154,7 +154,10 @@ def _prepare_variants(image_bytes: bytes, temp_dir: str) -> list[str]:
 
 
 def _run_windows_ocr(image_paths: list[str]) -> list[dict]:
-    if not WIN_OCR_SCRIPT.exists():
+    # This OCR implementation relies on Windows Runtime APIs and PowerShell.
+    # Render's native Python services run on Linux, so skip it there and let
+    # the caller return a useful Gemini/no-text response instead of a 500.
+    if os.name != "nt" or not WIN_OCR_SCRIPT.exists():
         return []
 
     cmd = [
@@ -167,14 +170,18 @@ def _run_windows_ocr(image_paths: list[str]) -> list[dict]:
         str(WIN_OCR_SCRIPT),
         *image_paths,
     ]
-    proc = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=25,
-    )
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=25,
+        )
+    except (OSError, subprocess.SubprocessError):
+        # The OCR binary may be unavailable even on a Windows host.
+        return []
     if proc.returncode != 0 or not proc.stdout.strip():
         return []
 
@@ -250,7 +257,7 @@ def _merge_ocr_passes(passes: list[dict]) -> list[str]:
 
 
 def extract_text_from_image_bytes(image_bytes: bytes) -> dict:
-    """Run local Windows OCR with multi-variant preprocessing on image bytes."""
+    """Run local Windows OCR with multi-variant preprocessing when available."""
     with tempfile.TemporaryDirectory() as tmpdir:
         variant_paths = _prepare_variants(image_bytes, tmpdir)
         passes = _run_windows_ocr(variant_paths)
